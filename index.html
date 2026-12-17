@@ -14,6 +14,8 @@ body{background:#f0f2f5;padding-bottom:70px}
 .points{background:#fff3cd;padding:8px 12px;border-radius:20px;font-weight:bold}
 .container{max-width:600px;margin:16px auto;padding:0 10px}
 .card{background:#fff;padding:16px;border-radius:14px;margin-bottom:14px;box-shadow:0 1px 4px #ddd}
+.ad-card{background:#fff;padding:10px;border-radius:14px;margin-bottom:14px;box-shadow:0 1px 4px #ddd;text-align:center;min-height:270px}
+.ad-label{font-size:11px;color:#999;margin-bottom:6px}
 textarea,input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;font-size:15px}
 .profile{display:flex;align-items:center;gap:10px;cursor:pointer}
 .profile img{width:44px;height:44px;border-radius:50%}
@@ -176,36 +178,24 @@ if(!link) return "";
 link = link.trim();
 let yt = link.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/);
 if(yt){
-let isShort = link.includes('/shorts/');
-let cls = isShort ? 'post-vertical' : 'post-video';
+let cls = link.includes('/shorts/') ? 'post-vertical' : 'post-video';
 return '<iframe class="' + cls + '" src="https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&mute=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
 }
 if(link.includes('facebook.com') || link.includes('fb.watch')){
-let clean = link.split('?')[0];
 if(link.includes('watch') || link.includes('/videos/') || link.includes('/reel/') || link.includes('fb.watch')){
 return '<iframe class="post-vertical" src="https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(link) + '&show_text=false&autoplay=true" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
 }
-return '<iframe class="post-vertical" src="https://www.facebook.com/plugins/post.php?href=' + encodeURIComponent(clean) + '&show_text=true" allowfullscreen></iframe>';
+return '<iframe class="post-vertical" src="https://www.facebook.com/plugins/post.php?href=' + encodeURIComponent(link.split('?')[0]) + '&show_text=true" allowfullscreen></iframe>';
 }
 let ig = link.match(/instagram\.com\/(p|reel|reels|tv)\/([\w-]+)/);
-if(ig){
-return '<iframe class="post-vertical" src="https://www.instagram.com/' + ig[1] + '/' + ig[2] + '/embed/" allowfullscreen></iframe>';
-}
+if(ig) return '<iframe class="post-vertical" src="https://www.instagram.com/' + ig[1] + '/' + ig[2] + '/embed/" allowfullscreen></iframe>';
 let tt = link.match(/tiktok\.com\/.*\/video\/(\d+)/);
-if(tt){
-return '<iframe class="post-vertical" src="https://www.tiktok.com/embed/v2/' + tt[1] + '" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
-}
+if(tt) return '<iframe class="post-vertical" src="https://www.tiktok.com/embed/v2/' + tt[1] + '" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
 let vm = link.match(/vimeo\.com\/(\d+)/);
-if(vm){
-return '<iframe class="post-video" src="https://player.vimeo.com/video/' + vm[1] + '?autoplay=1&muted=1" allow="autoplay" allowfullscreen></iframe>';
-}
-if(/\.(mp4|webm|mov)(\?|$)/i.test(link)){
-return '<video class="post-video" src="' + link + '" controls autoplay muted loop playsinline></video>';
-}
-if(/\.(jpg|jpeg|png|gif|webp|avif)(\?|$)/i.test(link)){
-return '<img class="post-img" src="' + link + '">';
-}
-return '<img class="post-img" src="' + link + '" onerror="this.outerHTML=\'<a class=link-box href=' + link + ' target=_blank>▶️ দেখতে এখানে চাপ দাও</a>\'">';
+if(vm) return '<iframe class="post-video" src="https://player.vimeo.com/video/' + vm[1] + '?autoplay=1&muted=1" allow="autoplay" allowfullscreen></iframe>';
+if(/\.(mp4|webm|mov)(\?|$)/i.test(link)) return '<video class="post-video" src="' + link + '" controls autoplay muted loop playsinline></video>';
+if(/\.(jpg|jpeg|png|gif|webp|avif)(\?|$)/i.test(link)) return '<img class="post-img" src="' + link + '">';
+return '<a class="link-box" href="' + link + '" target="_blank">▶️ দেখতে এখানে চাপ দাও<br><small>' + link + '</small></a>';
 }
 function postHtml(id,p){
 const loved = currentUser && (p.likedBy||[]).includes(currentUser.uid);
@@ -229,10 +219,38 @@ html += '<button class="btn" onclick="addComment(\'' + id + '\')">পাঠা�
 html += '</div></div>';
 return html;
 }
+function loadAds(){
+document.querySelectorAll('.ad-slot').forEach(function(slot){
+if(slot.dataset.loaded) return;
+slot.dataset.loaded = "1";
+window.atOptions = {
+'key' : 'e1aab1576953ad0de0947440573308f7',
+'format' : 'iframe',
+'height' : 250,
+'width' : 300,
+'params' : {}
+};
+let s = document.createElement('script');
+s.src = 'https://bicea.org/22/e1aab1576953ad0de0947440573308f7';
+s.setAttribute('data-cfasync','false');
+slot.appendChild(s);
+});
+}
 function renderFeed(){
 let html = "";
-allPosts.forEach(function(x){ html += postHtml(x.id, x.data); });
+let count = 0;
+allPosts.forEach(function(x){
+html += postHtml(x.id, x.data);
+count++;
+if(count % 3 === 0){
+html += '<div class="ad-card"><div class="ad-label">Advertisement</div><div class="ad-slot"></div></div>';
+}
+});
+if(allPosts.length > 0 && allPosts.length < 3){
+html += '<div class="ad-card"><div class="ad-label">Advertisement</div><div class="ad-slot"></div></div>';
+}
 document.getElementById('feed').innerHTML = html;
+loadAds();
 }
 onSnapshot(query(collection(db,"posts"),orderBy("createdAt","desc")), function(snap){
 allPosts = [];
