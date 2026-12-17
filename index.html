@@ -21,6 +21,7 @@ textarea,input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;
 .delete-btn{border:0;background:#ffe4e6;color:#e11d48;padding:7px 12px;border-radius:16px;cursor:pointer;font-weight:bold}
 .post-img{width:100%;border-radius:10px;margin-top:10px}
 .post-video{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:10px;background:#000}
+.post-vertical{width:100%;height:560px;border:0;border-radius:10px;margin-top:10px;background:#000}
 .link-box{display:block;margin-top:10px;background:#e7f3ff;color:#1877f2;padding:12px;border-radius:10px;text-decoration:none;font-weight:bold;word-break:break-all}
 .actions{display:flex;gap:10px;margin-top:12px;border-top:1px solid #eee;padding-top:10px}
 .actions button{flex:1;border:0;background:#f0f2f5;padding:9px;border-radius:10px;cursor:pointer;font-size:15px;font-weight:bold}
@@ -54,7 +55,7 @@ textarea,input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;
 </div>
 <div class="card">
 <textarea id="postText" rows="3" placeholder="তোমার মনে কী চলছে?"></textarea>
-<input id="postImage" placeholder="ছবি / ভিডিও / YouTube লিংক (ঐচ্ছিক)">
+<input id="postImage" placeholder="YouTube / Facebook / Instagram / ছবি / ভিডিও লিংক">
 <button class="btn" id="postBtn" style="width:100%">Post করো</button>
 </div>
 <div id="feed"></div>
@@ -172,11 +173,39 @@ document.getElementById('postImage').value = "";
 };
 function mediaHtml(link){
 if(!link) return "";
-let yt = link.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
-if(yt) return '<iframe class="post-video" src="https://www.youtube.com/embed/' + yt[1] + '" allowfullscreen></iframe>';
-if(/\.(mp4|webm|mov)(\?|$)/i.test(link)) return '<video class="post-video" src="' + link + '" controls></video>';
-if(/\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(link)) return '<img class="post-img" src="' + link + '">';
-return '<a class="link-box" href="' + link + '" target="_blank">▶️ ভিডিও / ছবি দেখতে এখানে চাপ দাও<br><small>' + link + '</small></a>';
+link = link.trim();
+let yt = link.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/);
+if(yt){
+let isShort = link.includes('/shorts/');
+let cls = isShort ? 'post-vertical' : 'post-video';
+return '<iframe class="' + cls + '" src="https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&mute=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+}
+if(link.includes('facebook.com') || link.includes('fb.watch')){
+let clean = link.split('?')[0];
+if(link.includes('watch') || link.includes('/videos/') || link.includes('/reel/') || link.includes('fb.watch')){
+return '<iframe class="post-vertical" src="https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(link) + '&show_text=false&autoplay=true" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+}
+return '<iframe class="post-vertical" src="https://www.facebook.com/plugins/post.php?href=' + encodeURIComponent(clean) + '&show_text=true" allowfullscreen></iframe>';
+}
+let ig = link.match(/instagram\.com\/(p|reel|reels|tv)\/([\w-]+)/);
+if(ig){
+return '<iframe class="post-vertical" src="https://www.instagram.com/' + ig[1] + '/' + ig[2] + '/embed/" allowfullscreen></iframe>';
+}
+let tt = link.match(/tiktok\.com\/.*\/video\/(\d+)/);
+if(tt){
+return '<iframe class="post-vertical" src="https://www.tiktok.com/embed/v2/' + tt[1] + '" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+}
+let vm = link.match(/vimeo\.com\/(\d+)/);
+if(vm){
+return '<iframe class="post-video" src="https://player.vimeo.com/video/' + vm[1] + '?autoplay=1&muted=1" allow="autoplay" allowfullscreen></iframe>';
+}
+if(/\.(mp4|webm|mov)(\?|$)/i.test(link)){
+return '<video class="post-video" src="' + link + '" controls autoplay muted loop playsinline></video>';
+}
+if(/\.(jpg|jpeg|png|gif|webp|avif)(\?|$)/i.test(link)){
+return '<img class="post-img" src="' + link + '">';
+}
+return '<img class="post-img" src="' + link + '" onerror="this.outerHTML=\'<a class=link-box href=' + link + ' target=_blank>▶️ দেখতে এখানে চাপ দাও</a>\'">';
 }
 function postHtml(id,p){
 const loved = currentUser && (p.likedBy||[]).includes(currentUser.uid);
