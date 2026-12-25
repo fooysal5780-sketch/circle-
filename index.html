@@ -231,6 +231,9 @@ if(!link) return "";
 link = link.trim();
 let drive = link.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/);
 if(drive) return '<iframe class="post-vertical" src="https://drive.google.com/file/d/' + drive[1] + '/preview" allow="autoplay" allowfullscreen></iframe>';
+if(link.includes('share.google') || link.includes('photos.google.com') || link.includes('photos.app.goo.gl') || link.includes('lh3.googleusercontent.com')){
+return '<iframe class="post-vertical" src="' + link + '" allow="autoplay" allowfullscreen></iframe>';
+}
 let yt = link.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/);
 if(yt){
 let cls = link.includes('/shorts/') ? 'post-vertical' : 'post-video';
@@ -250,7 +253,8 @@ let vm = link.match(/vimeo\.com\/(\d+)/);
 if(vm) return '<iframe class="post-video" src="https://player.vimeo.com/video/' + vm[1] + '?autoplay=1&muted=1" allow="autoplay" allowfullscreen></iframe>';
 if(/\.(mp4|webm|mov)(\?|$)/i.test(link)) return '<video class="post-video" src="' + link + '" controls autoplay muted loop playsinline></video>';
 if(/\.(jpg|jpeg|png|gif|webp|avif)(\?|$)/i.test(link)) return '<img class="post-img" src="' + link + '">';
-return '<a class="link-box" href="' + link + '" target="_blank">▶️ দেখতে এখানে চাপ দাও<br><small>' + link + '</small></a>';
+let safeLink = link.replace(/"/g, '');
+return '<img class="post-img" src="' + safeLink + '" onerror="this.outerHTML=\'<iframe class=post-vertical src=' + safeLink + ' allowfullscreen></iframe>\'">';
 }
 function timeText(ts){
 if(!ts || !ts.toDate) return "এখনই";
@@ -385,52 +389,4 @@ await addDoc(collection(db,"posts",id,"comments"),{uid:currentUser.uid,name:curr
 input.value = "";
 };
 function setPage(page){
-document.getElementById('homePage').style.display = page==='home' ? 'block' : 'none';
-document.getElementById('youtubePage').style.display = page==='youtube' ? 'block' : 'none';
-document.getElementById('profilePage').style.display = page==='profile' ? 'block' : 'none';
-document.getElementById('navHome').classList.toggle('active', page==='home');
-document.getElementById('navYoutube').classList.toggle('active', page==='youtube');
-document.getElementById('navProfile').classList.toggle('active', page==='profile');
-window.scrollTo(0,0);
-}
-window.showHome = function(){ setPage('home'); };
-window.showYoutube = function(){ setPage('youtube'); };
-window.ytSearchPlay = function(q){
-document.getElementById('ytPlayerCard').style.display = 'block';
-document.getElementById('ytPlayer').innerHTML = '<iframe class="post-video" src="https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent(q) + '&autoplay=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
-};
-document.getElementById('ytPlayBtn').onclick = function(){
-const q = document.getElementById('ytSearch').value.trim();
-if(!q) return;
-let yt = q.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/);
-document.getElementById('ytPlayerCard').style.display = 'block';
-if(yt){
-document.getElementById('ytPlayer').innerHTML = '<iframe class="post-video" src="https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
-}else{
-ytSearchPlay(q);
-}
-};
-window.showMyProfile = function(){
-if(!currentUser){ alert("আগে Login করো"); return; }
-openProfile(currentUser.uid);
-};
-window.openProfile = async function(uid){
-if(!uid) return;
-setPage('profile');
-document.getElementById('referCard').style.display = (currentUser && uid === currentUser.uid) ? 'block' : 'none';
-const snap = await getDoc(doc(db,"users",uid));
-if(snap.exists()){
-const u = snap.data();
-document.getElementById('pName').innerText = u.name;
-document.getElementById('pPhoto').src = u.photo;
-document.getElementById('pPoints').innerText = Number(u.points||0).toFixed(2);
-}
-let html = "";
-allPosts.forEach(function(x){
-if(x.data.uid === uid) html += postHtml(x.id, x.data);
-});
-document.getElementById('profileFeed').innerHTML = html || "<div class='card'>এখনো কোনো পোস্ট নাই</div>";
-};
-</script>
-</body>
-</html>
+document.getElementById('homePage').style.display = page==='home' ? 'block'
