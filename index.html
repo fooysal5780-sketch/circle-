@@ -97,13 +97,13 @@ body{background:#f0f2f5;padding-bottom:60px;color:#050505}
 <div class="head-icons">
 <div class="points">⭐ <span id="myPoints">1</span></div>
 <button class="icon-btn" onclick="alert('Search শীঘ্রই আসছে')">🔍</button>
-<button class="icon-btn" id="msgBtn">💬</button>
+<button class="icon-btn" id="tvBtn" onclick="showYoutube()">📺</button>
 <button class="login-btn" id="loginBtn">Login</button>
 </div>
 </div>
 <div class="tabs">
 <button id="navHome" class="active" onclick="showHome()">🏠</button>
-<button id="navYoutube" onclick="showYoutube()">📺</button>
+<button id="navMessages" onclick="showMessages()">💬</button>
 <button id="navProfile" onclick="showMyProfile()">👤</button>
 </div>
 <div class="container" id="homePage">
@@ -507,7 +507,8 @@ document.getElementById('adminPage').style.display = page==='admin' ? 'block' : 
 document.getElementById('messagesPage').style.display = page==='messages' ? 'block' : 'none';
 document.getElementById('chatPage').style.display = page==='chat' ? 'block' : 'none';
 document.getElementById('navHome').classList.toggle('active', page==='home');
-document.getElementById('navYoutube').classList.toggle('active', page==='youtube');
+var navMsg = document.getElementById('navMessages');
+if(navMsg) navMsg.classList.toggle('active', page==='messages' || page==='chat');
 document.getElementById('navProfile').classList.toggle('active', page==='profile');
 window.scrollTo(0,0);
 }
@@ -533,7 +534,7 @@ document.getElementById('msgUserList').innerHTML = html || "<div class='card'>�
 document.getElementById('msgUserList').innerHTML = "<div class='card'>User লোড হয় নাই। Firebase Rules এ users read Allow আছে কিনা দেখো।</div>";
 }
 };
-document.getElementById('msgBtn').onclick = function(){ showMessages(); };
+document.getElementById('tvBtn').onclick = function(){ showYoutube(); };
 function chatIdFor(a,b){ return [a,b].sort().join('_'); }
 window.openChat = function(uid, name, photo){
 if(!currentUser){ alert("আগে Login করো"); return; }
