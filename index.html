@@ -278,6 +278,50 @@ return true;
 function showMyInfo(){
 document.getElementById('myPoints').innerText = Number(myData.points||0).toFixed(2);
 }
+  let lastUnreadCount = 0;
+let notifyAsked = false;
+function askNotify(){
+if(notifyAsked) return;
+notifyAsked = true;
+try{
+if("Notification" in window && Notification.permission === "default"){
+Notification.requestPermission();
+}
+}catch(e){}
+}
+function playMsgSound(){
+try{
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+const o = ctx.createOscillator();
+const g = ctx.createGain();
+o.connect(g); g.connect(ctx.destination);
+o.frequency.value = 880;
+o.type = "sine";
+g.gain.value = 0.15;
+o.start();
+setTimeout(function(){ o.frequency.value = 660; }, 120);
+setTimeout(function(){ o.stop(); ctx.close(); }, 280);
+}catch(e){}
+}
+function notifyNewMessage(count){
+if(count <= lastUnreadCount) return;
+const diff = count - lastUnreadCount;
+playMsgSound();
+try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
+try{
+if("Notification" in window && Notification.permission === "granted" && document.hidden){
+new Notification("Circle - নতুন মেসেজ 💬", {body: diff + " টা নতুন মেসেজ আসছে, দেখে নাও", icon: "https://via.placeholder.com/100"});
+}
+}catch(e){}
+try{
+const toast = document.createElement('div');
+toast.innerText = "💬 " + diff + " টা নতুন মেসেজ আসছে";
+toast.style.cssText = "position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#050505;color:#fff;padding:12px 18px;border-radius:20px;z-index:9999;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,0.3)";
+document.body.appendChild(toast);
+toast.onclick = function(){ showMessages(); toast.remove(); };
+setTimeout(function(){ toast.remove(); }, 4000);
+}catch(e){}
+}
 function updateBadge(count){
 const badge = document.getElementById('msgBadge');
 if(!badge) return;
@@ -286,9 +330,17 @@ else{ badge.style.display = 'none'; }
 }
 function startUnreadListener(){
 if(unreadUnsub) unreadUnsub();
+askNotify();
 unreadUnsub = onSnapshot(query(collection(db,"messages"), where("toUid","==",currentUser.uid)), function(snap){
 let count = 0;
 snap.forEach(function(d){ if(!d.data().seen) count++; });
+if(count > lastUnreadCount && lastUnreadCount >= 0 && document.hidden === false){
+if(count > 0) notifyNewMessage(count);
+}
+if(document.hidden && count > lastUnreadCount){
+notifyNewMessage(count);
+}
+lastUnreadCount = count;
 updateBadge(count);
 });
 }
