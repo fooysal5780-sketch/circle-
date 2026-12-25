@@ -61,18 +61,24 @@ body{background:#f0f2f5;padding-bottom:60px;color:#050505}
 .btn-green{background:#42b883;color:#fff;border:0;width:100%;margin-top:12px;padding:13px;border-radius:8px;font-weight:bold;cursor:pointer}
 .btn-blue{background:#1877f2;color:#fff;border:0;width:100%;margin-top:10px;padding:13px;border-radius:8px;font-weight:bold;cursor:pointer}
 .btn-red{background:#ff0000;color:#fff;border:0;width:100%;padding:13px;border-radius:8px;font-weight:bold;cursor:pointer}
+.btn-orange{background:#f59e0b;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer}
 .yt-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .yt-tags button{border:0;background:#f0f2f5;padding:9px 14px;border-radius:18px;font-weight:bold;cursor:pointer}
 .profile-cover{height:180px;background:linear-gradient(135deg,#1877f2,#42b883)}
 .profile-head{background:#fff;text-align:center;padding-bottom:16px;margin-bottom:8px}
 .profile-head img{width:150px;height:150px;border-radius:50%;border:5px solid #fff;margin-top:-70px;position:relative}
-.big-points{font-size:20px;font-weight:900;color:#b45309;margin-top:6px}
-.user-row{display:flex;gap:12px;align-items:center;cursor:pointer}
-.user-row img{width:52px;height:52px;border-radius:50%}
-.user-row .u-name{font-weight:bold;font-size:16px}
+.balance-label{color:#65676b;font-size:13px;font-weight:bold;margin-top:12px;letter-spacing:1px}
+.big-points{font-size:22px;font-weight:900;color:#b45309;margin-top:2px}
+.big-cash{font-size:22px;font-weight:900;color:#047857;margin-top:2px}
+.user-row{display:flex;gap:12px;align-items:center}
+.user-row img{width:52px;height:52px;border-radius:50%;cursor:pointer}
+.user-row .u-name{font-weight:bold;font-size:16px;cursor:pointer}
 .user-row .u-sub{color:#65676b;font-size:13px}
 .admin-badge{background:#1877f2;color:#fff;font-size:11px;padding:3px 8px;border-radius:10px;margin-left:6px}
 .back-btn{background:#f0f2f5;border:0;padding:10px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin-bottom:10px}
+.cash-edit{display:flex;gap:8px;margin-top:10px;align-items:center}
+.cash-edit label{font-size:13px;font-weight:bold;color:#65676b}
+.cash-edit input{flex:1;background:#f0f2f5;border:0;border-radius:8px;padding:10px}
 </style>
 </head>
 <body>
@@ -129,7 +135,10 @@ body{background:#f0f2f5;padding-bottom:60px;color:#050505}
 <div class="profile-head">
 <img id="pPhoto" src="">
 <h2 id="pName" style="margin-top:8px"></h2>
-<div class="big-points">⭐ <span id="pPoints">0</span> Point</div>
+<div class="balance-label">POINT</div>
+<div class="big-points">⭐ <span id="pPoints">0</span></div>
+<div class="balance-label">CASH</div>
+<div class="big-cash">💰 <span id="pCash">0</span> ৳</div>
 </div>
 <div class="card" id="referCard" style="display:none">
 <b>🎁 বন্ধুদের Refer করো, Point কামাও</b>
@@ -143,7 +152,7 @@ body{background:#f0f2f5;padding-bottom:60px;color:#050505}
 </div>
 <div class="container" id="adminPage" style="display:none">
 <button class="back-btn" onclick="showMyProfile()">⬅️ Back</button>
-<div class="card"><b style="font-size:20px">👥 User List</b><div style="color:#65676b;font-size:13px;margin-top:4px">মোট User: <span id="totalUsers">0</span> জন</div></div>
+<div class="card"><b style="font-size:20px">👥 User List</b><div style="color:#65676b;font-size:13px;margin-top:4px">মোট User: <span id="totalUsers">0</span> জন · প্রতিটার পাশে আলাদা Cash বসাও</div></div>
 <div id="userList"></div>
 </div>
 <script type="module">
@@ -208,7 +217,7 @@ await signOut(auth);
 return false;
 }
 }
-myData = {name:user.displayName,email:user.email,photo:user.photoURL,points:1,nextDelay:1,totalUsedSeconds:0,referralCount:0,referralEarned:0,referredBy:referrerId||"",referrerPercent:referrerPercent,createdAt:serverTimestamp()};
+myData = {name:user.displayName,email:user.email,photo:user.photoURL,points:1,cash:0,nextDelay:1,totalUsedSeconds:0,referralCount:0,referralEarned:0,referredBy:referrerId||"",referrerPercent:referrerPercent,createdAt:serverTimestamp()};
 await setDoc(ref,myData);
 }else{
 myData = snap.data();
@@ -239,7 +248,7 @@ if(!isAdmin){ alert("শুধু Admin দেখতে পারবে"); retur
 try{
 const snap = await getDocs(query(collection(db,"users"), orderBy("createdAt","asc")));
 allUsers = [];
-snap.forEach(function(d){ allUsers.push({id:d.id, data:d.data()}); });
+snap.forEach(function(d){ allUsers.push({id:d.id, data:[STRIPPED] });
 renderUserList();
 }catch(e){
 document.getElementById('userList').innerHTML = "<div class='card'>User List লোড হয় নাই। Firebase Rules এ users read Allow করো, তারপর আবার চেষ্টা করো।</div>";
@@ -251,14 +260,29 @@ let html = "";
 allUsers.forEach(function(x, idx){
 let u = x.data;
 let badge = idx === 0 ? '<span class="admin-badge">ADMIN</span>' : '';
-html += '<div class="card"><div class="user-row" onclick="openProfile(\'' + x.id + '\')">';
-html += '<img src="' + (u.photo||'') + '">';
-html += '<div><div class="u-name">' + (u.name||'') + badge + '</div>';
-html += '<div class="u-sub">⭐ ' + Number(u.points||0).toFixed(2) + ' Point · 👥 ' + (u.referralCount||0) + ' Refer<br>' + (u.email||'') + '</div></div>';
-html += '</div></div>';
+html += '<div class="card">';
+html += '<div class="user-row">';
+html += '<img src="' + (u.photo||'') + '" onclick="openProfile(\'' + x.id + '\')">';
+html += '<div onclick="openProfile(\'' + x.id + '\')"><div class="u-name">' + (u.name||'') + badge + '</div>';
+html += '<div class="u-sub">⭐ ' + Number(u.points||0).toFixed(2) + ' Point · 💰 ' + (u.cash||0) + ' ৳ Cash · 👥 ' + (u.referralCount||0) + ' Refer<br>' + (u.email||'') + '</div></div>';
+html += '</div>';
+html += '<div class="cash-edit"><label>CASH</label>';
+html += '<input id="cash-' + x.id + '" type="number" value="' + (u.cash||0) + '" placeholder="Cash লিখো">';
+html += '<button class="btn-orange" onclick="saveCash(\'' + x.id + '\')">Save</button></div>';
+html += '</div>';
 });
 document.getElementById('userList').innerHTML = html || "<div class='card'>এখনো কোনো User নাই</div>";
 }
+window.saveCash = async function(uid){
+if(!isAdmin){ alert("শুধু Admin Cash বদলাতে পারবে"); return; }
+const input = document.getElementById('cash-' + uid);
+const val = Number(input.value || 0);
+await updateDoc(doc(db,"users",uid), {cash: val});
+let u = allUsers.find(function(x){ return x.id === uid; });
+if(u) u.data.cash = val;
+renderUserList();
+alert("Cash Save হয়েছে: " + val + " ৳");
+};
 function startPointTimer(){
 setTimeout(async ()=>{
 if(!currentUser){ startPointTimer(); return; }
@@ -488,6 +512,7 @@ const u = snap.data();
 document.getElementById('pName').innerText = u.name;
 document.getElementById('pPhoto').src = u.photo;
 document.getElementById('pPoints').innerText = Number(u.points||0).toFixed(2);
+document.getElementById('pCash').innerText = u.cash || 0;
 }
 let html = "";
 allPosts.forEach(function(x){
