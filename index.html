@@ -169,6 +169,15 @@ body{background:#f0f2f5;padding-bottom:60px;color:#050505}
 <div class="container" id="messagesPage" style="display:none">
 <button class="back-btn" onclick="showHome()">⬅️ Back</button>
 <div class="card"><b style="font-size:20px">💬 Messages</b><div style="color:#65676b;font-size:13px;margin-top:4px">যার সাথে কথা বলতে চাও, তার নামে চাপ দাও</div></div>
+  <div class="card">
+<button class="btn-green" onclick="showGroupCreate()">👥 + Group Chat বানাও</button>
+<div id="groupCreateBox" style="display:none;margin-top:12px">
+<input class="link-input" id="groupNameInput" placeholder="Group এর নাম লিখো - যেমন: বন্ধুরা">
+<div id="groupMemberList" style="margin-top:10px"></div>
+<button class="btn-blue" onclick="createGroup()">✅ Group বানাও</button>
+</div>
+</div>
+<div id="groupList"></div>
 <div id="msgUserList"></div>
 </div>
 <div class="container" id="chatPage" style="display:none">
@@ -554,13 +563,82 @@ html += '<div><div class="u-name">' + (u.name||'') + '</div>';
 html += '<div class="u-sub">Message পাঠাতে চাপ দাও</div></div>';
 html += '</div></div>';
 });
+  try{
+const gSnap = await getDocs(query(collection(db,"groups"), where("members","array-contains",currentUser.uid)));
+let gHtml = "";
+gSnap.forEach(function(d){
+let g = d.data();
+gHtml += '<div class="card"><div class="user-row" onclick="openGroupChat(\''+d.id+'\',\''+(g.name||'Group').replace(/\'/g,'')+'\')"><div style="width:52px;height:52px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px">👥</div><div><div class="u-name">'+(g.name||'Group')+'</div><div class="u-sub">Group Chat · চাপ দাও</div></div></div></div>';
+});
+document.getElementById('groupList').innerHTML = gHtml;
+}catch(e){ document.getElementById('groupList').innerHTML = ""; }
 document.getElementById('msgUserList').innerHTML = html || "<div class='card'>এখনো কোনো User নাই</div>";
 }catch(e){
 document.getElementById('msgUserList').innerHTML = "<div class='card'>User লোড হয় নাই। Firebase Rules এ users read Allow আছে কিনা দেখো।</div>";
 }
 };
 document.getElementById('tvBtn').onclick = function(){ showYoutube(); };
+  let currentGroupId = null;
+let selectedGroupMembers = [];
+window.showGroupCreate = async function(){
+const box = document.getElementById('groupCreateBox');
+box.style.display = box.style.display === 'block' ? 'none' : 'block';
+if(box.style.display !== 'block') return;
+try{
+const snap = await getDocs(query(collection(db,"users"), orderBy("createdAt","asc")));
+let html = "";
+snap.forEach(function(d){
+if(d.id === currentUser.uid) return;
+let u = d.data();
+html += '<label style="display:flex;gap:10px;align-items:center;padding:8px;background:#f0f2f5;border-radius:10px;margin-bottom:6px"><input type="checkbox" value="'+d.id+'" onchange="toggleGroupMember(this)"> <img src="'+(u.photo||'')+'" style="width:32px;height:32px;border-radius:50%"> '+(u.name||'')+'</label>';
+});
+document.getElementById('groupMemberList').innerHTML = html || "কেউ নাই";
+}catch(e){ document.getElementById('groupMemberList').innerHTML = "User লোড হয় নাই"; }
+};
+window.toggleGroupMember = function(cb){
+if(cb.checked) selectedGroupMembers.push(cb.value);
+else selectedGroupMembers = selectedGroupMembers.filter(function(x){ return x !== cb.value; });
+};
+window.createGroup = async function(){
+const name = document.getElementById('groupNameInput').value.trim();
+if(!name){ alert("Group এর নাম লিখো"); return; }
+if(selectedGroupMembers.length < 1){ alert("কমপক্ষে ১ জনকে সিলেক্ট করো"); return; }
+const members = [currentUser.uid].concat(selectedGroupMembers);
+const g = await addDoc(collection(db,"groups"), {name: name, members: members, createdBy: currentUser.uid, createdAt: serverTimestamp()});
+document.getElementById('groupNameInput').value = "";
+selectedGroupMembers = [];
+document.getElementById('groupCreateBox').style.display = 'none';
+alert("Group বানানো হয়ে গেছে: " + name);
+showMessages();
+};
+window.openGroupChat = function(groupId, groupName){
+currentGroupId = groupId;
+chatWith = {uid: groupId, name: groupName, photo: ""};
+document.getElementById('chatName').innerText = "👥 " + groupName;
+document.getElementById('chatPhoto').src = "https://via.placeholder.com/44";
+document.getElementById('chatBox').innerHTML = "";
+setPage('chat');
+if(chatUnsub) chatUnsub();
+chatUnsub = onSnapshot(query(collection(db,"messages"), where("groupId","==",groupId)), function(snap){
+let list = [];
+snap.forEach(function(d){ list.push({id:d.id, data: d.data()}); });
+list.sort(function(a,b){
+let ta = a.data.createdAt && a.data.createdAt.toMillis ? a.data.createdAt.toMillis() : 0;
+let tb = b.data.createdAt && b.data.createdAt.toMillis ? b.data.createdAt.toMillis() : 0;
+return ta - tb;
+});
+let html = "";
+list.forEach(function(item){
+let m = item.data;
+let mine = m.fromUid === currentUser.uid;
+html += '<div class="msg ' + (mine ? 'msg-mine' : 'msg-other') + '"><b style="font-size:12px">' + (mine ? 'তুমি' : (m.fromName||'')) + '</b><br>' + (m.text||'') + '<div class="msg-time">' + timeText(m.createdAt) + '</div></div>';
+});
+document.getElementById('chatBox').innerHTML = html || "<div style='color:#999;text-align:center;margin-top:20px'>Group এ এখনো কোনো মেসেজ নাই। Hi পাঠাও 👋</div>";
+window.scrollTo(0, document.body.scrollHeight);
+});
+};
 function chatIdFor(a,b){ return [a,b].sort().join('_'); }
+  currentGroupId = null;
 window.openChat = function(uid, name, photo){
 if(!currentUser){ alert("আগে Login করো"); return; }
 chatWith = {uid: uid, name: name, photo: photo};
@@ -596,8 +674,12 @@ async function sendChat(){
 const input = document.getElementById('chatInput');
 const text = input.value.trim();
 if(!text || !chatWith || !currentUser) return;
+if(currentGroupId){
+await addDoc(collection(db,"messages"), {groupId: currentGroupId, chatId: currentGroupId, fromUid: currentUser.uid, fromName: currentUser.displayName, fromPhoto: currentUser.photoURL, toUid: "group", text: text, seen: false, createdAt: serverTimestamp()});
+}else{
 const cid = chatIdFor(currentUser.uid, chatWith.uid);
 await addDoc(collection(db,"messages"), {chatId: cid, fromUid: currentUser.uid, fromName: currentUser.displayName, fromPhoto: currentUser.photoURL, toUid: chatWith.uid, text: text, seen: false, createdAt: serverTimestamp()});
+}
 input.value = "";
 }
 document.getElementById('chatSendBtn').onclick = sendChat;
