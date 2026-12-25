@@ -544,15 +544,23 @@ document.getElementById('chatBox').innerHTML = "";
 setPage('chat');
 const cid = chatIdFor(currentUser.uid, uid);
 if(chatUnsub) chatUnsub();
-chatUnsub = onSnapshot(query(collection(db,"messages"), where("chatId","==",cid), orderBy("createdAt","asc")), function(snap){
+chatUnsub = onSnapshot(query(collection(db,"messages"), where("chatId","==",cid)), function(snap){
+let list = [];
+snap.forEach(function(d){ list.push(d.data()); });
+list.sort(function(a,b){
+let ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+let tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+return ta - tb;
+});
 let html = "";
-snap.forEach(function(d){
-let m = d.data();
+list.forEach(function(m){
 let mine = m.fromUid === currentUser.uid;
 html += '<div class="msg ' + (mine ? 'msg-mine' : 'msg-other') + '">' + (m.text||'') + '<div class="msg-time">' + timeText(m.createdAt) + '</div></div>';
 });
 document.getElementById('chatBox').innerHTML = html || "<div style='color:#999;text-align:center;margin-top:20px'>এখনো কোনো মেসেজ নাই। Hi পাঠাও 👋</div>";
 window.scrollTo(0, document.body.scrollHeight);
+}, function(err){
+alert("Chat লোড হয় নাই: " + err.message);
 });
 };
 async function sendChat(){
