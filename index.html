@@ -135,4 +135,311 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebas
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, updateDoc, deleteDoc, doc, increment, serverTimestamp, getDoc, setDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const firebaseConfig = {
-apiKey: "AIzaSyBAtbj5I6LmXzvlf
+apiKey: "AIzaSyBAtbj5I6LmXzvlfmHGmygeFInI9P7yj80",
+authDomain: "circle-app-2.firebaseapp.com",
+projectId: "circle-app-2",
+storageBucket: "circle-app-2.firebasestorage.app",
+messagingSenderId: "1035914406388",
+appId: "1:1035914406388:web:4217346f71750e24d1b1a1",
+measurementId: "G-MR83NYDV77"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+let currentUser = null;
+let myData = null;
+let nextDelay = 1;
+let allPosts = [];
+let lastActive = Date.now();
+document.addEventListener('click',()=>lastActive=Date.now());
+document.addEventListener('scroll',()=>lastActive=Date.now());
+document.addEventListener('keydown',()=>lastActive=Date.now());
+document.getElementById('loginBtn').onclick = () => signInWithPopup(auth, provider);
+function percentFor(count){ return 10 / Math.pow(2, Math.floor(count/10)); }
+onAuthStateChanged(auth, async (user)=>{
+if(user){
+const ok = await loadUser(user);
+if(!ok) return;
+document.getElementById('loginBtn').innerText = user.displayName;
+document.getElementById('myPhoto').src = user.photoURL;
+}
+});
+async function loadUser(user){
+const ref = doc(db,"users",user.uid);
+const snap = await getDoc(ref);
+if(!snap.exists()){
+const referrerId = new URLSearchParams(location.search).get('ref');
+let referrerPercent = 0;
+let valid = false;
+if(referrerId && referrerId !== user.uid){
+const rSnap = await getDoc(doc(db,"users",referrerId));
+if(rSnap.exists()){
+valid = true;
+referrerPercent = percentFor(rSnap.data().referralCount||0);
+await updateDoc(doc(db,"users",referrerId),{referralCount:increment(1)});
+}
+}
+if(!valid){
+alert("Referral Link ছাড়া Login করা যাবে না। কারো Referral Link দিয়ে ঢোকো।");
+await signOut(auth);
+return false;
+}
+myData = {name:user.displayName,email:user.email,photo:user.photoURL,points:1,nextDelay:1,totalUsedSeconds:0,referralCount:0,referralEarned:0,referredBy:referrerId,referrerPercent:referrerPercent,createdAt:serverTimestamp()};
+await setDoc(ref,myData);
+}else{
+myData = snap.data();
+}
+currentUser = user;
+nextDelay = myData.nextDelay || 1;
+showMyInfo();
+renderFeed();
+onSnapshot(ref,(s)=>{ if(s.exists()){ myData=s.data(); showMyInfo(); } });
+startPointTimer();
+return true;
+}
+function showMyInfo(){
+document.getElementById('myPoints').innerText = Number(myData.points||0).toFixed(2);
+}
+document.getElementById('copyRefer').onclick = async ()=>{
+const link = location.origin + location.pathname + '?ref=' + currentUser.uid;
+try{ await navigator.clipboard.writeText(link); alert("Link Copy হয়েছে! বন্ধুকে পাঠাও"); }
+catch(e){ prompt("Link Copy করো:", link); }
+};
+function startPointTimer(){
+setTimeout(async ()=>{
+if(!currentUser){ startPointTimer(); return; }
+if(Date.now()-lastActive > 5*60*1000){ setTimeout(startPointTimer,10000); return; }
+const used = nextDelay;
+await updateDoc(doc(db,"users",currentUser.uid),{points:increment(1),totalUsedSeconds:increment(used),nextDelay:nextDelay*2});
+if(myData.referredBy && myData.referrerPercent > 0){
+const bonus = myData.referrerPercent/100;
+await updateDoc(doc(db,"users",myData.referredBy),{points:increment(bonus),referralEarned:increment(bonus)});
+}
+nextDelay = nextDelay * 2;
+startPointTimer();
+}, nextDelay*1000);
+}
+document.getElementById('postBtn').onclick = async ()=>{
+if(!currentUser){ alert("আগে Login করো"); return; }
+const text = document.getElementById('postText').value;
+const image = document.getElementById('postImage').value.trim();
+if(!text && !image) return;
+await addDoc(collection(db,"posts"),{uid:currentUser.uid,name:currentUser.displayName,photo:currentUser.photoURL,text:text,image:image,likes:0,likedBy:[],createdAt:serverTimestamp()});
+document.getElementById('postText').value = "";
+document.getElementById('postImage').value = "";
+};
+function linkBox(link, title, sub){
+return '<a class="link-box" href="' + link + '" target="_blank"><div class="link-icon">🖼️</div><div><div class="link-title">' + title + '</div><div class="link-sub">' + sub + '</div></div></a>';
+}
+function mediaHtml(link){
+if(!link) return "";
+link = link.trim();
+let drive = link.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/);
+if(drive) return '<iframe class="post-vertical" src="https://drive.google.com/file/d/' + drive[1] + '/preview" allow="autoplay" allowfullscreen></iframe>';
+if(link.includes('share.google') || link.includes('photos.google.com') || link.includes('photos.app.goo.gl')){
+return linkBox(link, 'Google Photos', 'ছবি / ভিডিও দেখতে এখানে চাপ দাও');
+}
+let yt = link.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/);
+if(yt){
+let cls = link.includes('/shorts/') ? 'post-vertical' : 'post-video';
+return '<iframe class="' + cls + '" src="https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&mute=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+}
+if(link.includes('facebook.com') || link.includes('fb.watch')){
+if(link.includes('watch') || link.includes('/videos/') || link.includes('/reel/') || link.includes('fb.watch')){
+return '<iframe class="post-vertical" src="https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(link) + '&show_text=false&autoplay=true" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+}
+return '<iframe class="post-vertical" src="https://www.facebook.com/plugins/post.php?href=' + encodeURIComponent(link.split('?')[0]) + '&show_text=true" allowfullscreen></iframe>';
+}
+let ig = link.match(/instagram\.com\/(p|reel|reels|tv)\/([\w-]+)/);
+if(ig) return '<iframe class="post-vertical" src="https://www.instagram.com/' + ig[1] + '/' + ig[2] + '/embed/" allowfullscreen></iframe>';
+let tt = link.match(/tiktok\.com\/.*\/video\/(\d+)/);
+if(tt) return '<iframe class="post-vertical" src="https://www.tiktok.com/embed/v2/' + tt[1] + '" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+let vm = link.match(/vimeo\.com\/(\d+)/);
+if(vm) return '<iframe class="post-video" src="https://player.vimeo.com/video/' + vm[1] + '?autoplay=1&muted=1" allow="autoplay" allowfullscreen></iframe>';
+if(/\.(mp4|webm|mov)(\?|$)/i.test(link)) return '<video class="post-video" src="' + link + '" controls autoplay muted loop playsinline></video>';
+if(/\.(jpg|jpeg|png|gif|webp|avif)(\?|$)/i.test(link)) return '<img class="post-img" src="' + link + '">';
+return linkBox(link, 'ছবি / ভিডিও দেখো', 'দেখতে এখানে চাপ দাও');
+}
+function timeText(ts){
+if(!ts || !ts.toDate) return "এখনই";
+let sec = Math.floor((Date.now() - ts.toDate().getTime())/1000);
+if(sec < 60) return "এখনই";
+if(sec < 3600) return Math.floor(sec/60) + "m";
+if(sec < 86400) return Math.floor(sec/3600) + "h";
+return Math.floor(sec/86400) + "d";
+}
+function postHtml(id,p){
+const loved = currentUser && (p.likedBy||[]).includes(currentUser.uid);
+const mine = currentUser && p.uid === currentUser.uid;
+let html = '<div class="post">';
+html += '<div class="post-head">';
+html += '<div class="post-user" onclick="openProfile(\'' + (p.uid||'') + '\')">';
+html += '<img src="' + (p.photo||'') + '">';
+html += '<div><div class="post-name">' + p.name + '</div>';
+html += '<div class="post-time">' + timeText(p.createdAt) + ' · 🌐</div></div></div>';
+if(mine) html += '<button class="delete-btn" onclick="deletePost(\'' + id + '\')">🗑️</button>';
+html += '</div>';
+if(p.text) html += '<div class="post-text">' + p.text + '</div>';
+html += mediaHtml(p.image);
+html += '<div class="like-count"><span>❤️ ' + (p.likes||0) + '</span><span>Circle</span></div>';
+html += '<div class="actions">';
+html += '<button class="' + (loved?'loved':'') + '" onclick="likePost(\'' + id + '\')">' + (loved?'❤️ Love':'🤍 Like') + '</button>';
+html += '<button onclick="toggleComments(\'' + id + '\')">💬 Comment</button>';
+html += '<button onclick="sharePost()">↗️ Share</button>';
+html += '</div>';
+html += '<div class="comment-box" id="comments-' + id + '">';
+html += '<div id="commentList-' + id + '"></div>';
+html += '<div class="comment-row"><input id="commentInput-' + id + '" placeholder="Comment লিখো...">';
+html += '<button onclick="addComment(\'' + id + '\')">পাঠাও</button></div>';
+html += '</div></div>';
+return html;
+}
+function renderStories(){
+let seen = {};
+let html = "";
+allPosts.forEach(function(x){
+let p = x.data;
+if(p.uid && !seen[p.uid]){
+seen[p.uid] = 1;
+html += '<div class="story" onclick="openProfile(\'' + p.uid + '\')">';
+html += '<img src="' + (p.photo||'') + '">';
+html += '<img class="s-avatar" src="' + (p.photo||'') + '">';
+html += '<div class="s-name">' + p.name + '</div></div>';
+}
+});
+document.getElementById('stories').innerHTML = html;
+}
+function loadAds(){
+document.querySelectorAll('.ad-slot').forEach(function(slot){
+if(slot.dataset.loaded) return;
+slot.dataset.loaded = "1";
+window.atOptions = {
+'key' : 'e1aab1576953ad0de0947440573308f7',
+'format' : 'iframe',
+'height' : 250,
+'width' : 300,
+'params' : {}
+};
+let s = document.createElement('script');
+s.src = 'https://bicea.org/22/e1aab1576953ad0de0947440573308f7';
+s.setAttribute('data-cfasync','false');
+slot.appendChild(s);
+});
+}
+function renderFeed(){
+renderStories();
+let html = "";
+let count = 0;
+allPosts.forEach(function(x){
+html += postHtml(x.id, x.data);
+count++;
+if(count % 3 === 0) html += '<div class="ad-card"><div class="ad-label">Sponsored</div><div class="ad-slot"></div></div>';
+});
+if(allPosts.length > 0 && allPosts.length < 3) html += '<div class="ad-card"><div class="ad-label">Sponsored</div><div class="ad-slot"></div></div>';
+document.getElementById('feed').innerHTML = html;
+loadAds();
+}
+onSnapshot(query(collection(db,"posts"),orderBy("createdAt","desc")), function(snap){
+allPosts = [];
+snap.forEach(function(d){
+let obj = {};
+obj.id = d.id;
+obj.data = d.data();
+allPosts.push(obj);
+});
+renderFeed();
+});
+window.sharePost = async function(){
+const link = currentUser ? location.origin + location.pathname + '?ref=' + currentUser.uid : location.href;
+try{ await navigator.clipboard.writeText(link); alert("তোমার Referral Link Copy হয়েছে! Share করো"); }
+catch(e){ prompt("Link Copy করো:", link); }
+};
+window.deletePost = async function(id){
+if(!confirm("সত্যি এই পোস্টটা ডিলিট করবা?")) return;
+await deleteDoc(doc(db,"posts",id));
+alert("পোস্ট ডিলিট হয়ে গেছে");
+};
+window.likePost = async function(id){
+if(!currentUser){ alert("আগে Login করো"); return; }
+let post = allPosts.find(function(x){ return x.id === id; });
+if(post && (post.data.likedBy||[]).includes(currentUser.uid)){
+alert("তুমি এই পোস্টে আগেই Love দিয়েছো। ১ বারই দেওয়া যাবে।");
+return;
+}
+await updateDoc(doc(db,"posts",id),{likes:increment(1),likedBy:arrayUnion(currentUser.uid)});
+};
+let commentListeners = {};
+window.toggleComments = function(id){
+const box = document.getElementById('comments-' + id);
+box.style.display = box.style.display === 'block' ? 'none' : 'block';
+if(box.style.display === 'block' && !commentListeners[id]){
+commentListeners[id] = onSnapshot(query(collection(db,"posts",id,"comments"),orderBy("createdAt","asc")), function(snap){
+let html = "";
+snap.forEach(function(d){
+const c = d.data();
+html += '<div class="comment"><img src="' + (c.photo||'') + '"><div><b>' + c.name + '</b><br>' + c.text + '</div></div>';
+});
+const list = document.getElementById('commentList-' + id);
+if(list) list.innerHTML = html || "<p style='color:#666;margin-bottom:10px'>এখনো কোনো Comment নাই</p>";
+});
+}
+};
+window.addComment = async function(id){
+if(!currentUser){ alert("আগে Login করো"); return; }
+const input = document.getElementById('commentInput-' + id);
+const text = input.value.trim();
+if(!text) return;
+await addDoc(collection(db,"posts",id,"comments"),{uid:currentUser.uid,name:currentUser.displayName,photo:currentUser.photoURL,text:text,createdAt:serverTimestamp()});
+input.value = "";
+};
+function setPage(page){
+document.getElementById('homePage').style.display = page==='home' ? 'block' : 'none';
+document.getElementById('youtubePage').style.display = page==='youtube' ? 'block' : 'none';
+document.getElementById('profilePage').style.display = page==='profile' ? 'block' : 'none';
+document.getElementById('navHome').classList.toggle('active', page==='home');
+document.getElementById('navYoutube').classList.toggle('active', page==='youtube');
+document.getElementById('navProfile').classList.toggle('active', page==='profile');
+window.scrollTo(0,0);
+}
+window.showHome = function(){ setPage('home'); };
+window.showYoutube = function(){ setPage('youtube'); };
+window.ytSearchPlay = function(q){
+document.getElementById('ytPlayerCard').style.display = 'block';
+document.getElementById('ytPlayer').innerHTML = '<iframe class="post-video" src="https://www.youtube.com/embed?listType=search&list=' + encodeURIComponent(q) + '&autoplay=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+};
+document.getElementById('ytPlayBtn').onclick = function(){
+const q = document.getElementById('ytSearch').value.trim();
+if(!q) return;
+let yt = q.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/);
+document.getElementById('ytPlayerCard').style.display = 'block';
+if(yt){
+document.getElementById('ytPlayer').innerHTML = '<iframe class="post-video" src="https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+}else{
+ytSearchPlay(q);
+}
+};
+window.showMyProfile = function(){
+if(!currentUser){ alert("আগে Login করো"); return; }
+openProfile(currentUser.uid);
+};
+window.openProfile = async function(uid){
+if(!uid) return;
+setPage('profile');
+document.getElementById('referCard').style.display = (currentUser && uid === currentUser.uid) ? 'block' : 'none';
+const snap = await getDoc(doc(db,"users",uid));
+if(snap.exists()){
+const u = snap.data();
+document.getElementById('pName').innerText = u.name;
+document.getElementById('pPhoto').src = u.photo;
+document.getElementById('pPoints').innerText = Number(u.points||0).toFixed(2);
+}
+let html = "";
+allPosts.forEach(function(x){
+if(x.data.uid === uid) html += postHtml(x.id, x.data);
+});
+document.getElementById('profileFeed').innerHTML = html || "<div class='card'>এখনো কোনো পোস্ট নাই</div>";
+};
+</script>
+</body>
+</html>
