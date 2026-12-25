@@ -25,7 +25,6 @@ body{background:#f0f2f5;padding-bottom:60px;color:#050505}
 .create-actions{display:flex;border-top:1px solid #e4e6eb;margin-top:12px;padding-top:6px}
 .create-actions button{flex:1;border:0;background:#fff;padding:9px;font-weight:bold;color:#65676b;cursor:pointer;font-size:14px}
 .post-btn{background:#1877f2;color:#fff;border:0;width:100%;padding:11px;border-radius:8px;font-weight:bold;margin-top:10px;cursor:pointer;font-size:15px}
-.hint{font-size:12px;color:#65676b;margin-top:8px;line-height:1.5}
 .stories{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#fff;margin-bottom:8px}
 .story{min-width:96px;height:160px;border-radius:12px;overflow:hidden;position:relative;background:#ddd;cursor:pointer}
 .story img{width:100%;height:100%;object-fit:cover}
@@ -43,8 +42,6 @@ body{background:#f0f2f5;padding-bottom:60px;color:#050505}
 .post-video{width:100%;aspect-ratio:16/9;border:0;background:#000;display:block}
 .post-vertical{width:100%;height:560px;border:0;background:#000;display:block}
 .link-box{display:block;margin:0 12px;background:#e7f3ff;color:#1877f2;padding:12px;border-radius:10px;text-decoration:none;font-weight:bold;word-break:break-all}
-.fb-open{display:block;margin:12px;background:#1877f2;color:#fff;text-align:center;padding:13px;border-radius:10px;text-decoration:none;font-weight:bold}
-.fb-note{margin:0 12px 12px;background:#fff3cd;padding:10px;border-radius:10px;font-size:13px;color:#333;line-height:1.5}
 .like-count{padding:10px 12px;color:#65676b;font-size:14px;display:flex;justify-content:space-between}
 .actions{display:flex;margin:0 12px;border-top:1px solid #e4e6eb;border-bottom:1px solid #e4e6eb;padding:4px 0}
 .actions button{flex:1;border:0;background:#fff;padding:9px;cursor:pointer;font-size:14px;font-weight:bold;color:#65676b;border-radius:6px}
@@ -91,7 +88,6 @@ body{background:#f0f2f5;padding-bottom:60px;color:#050505}
 <input class="create-input" id="postText" placeholder="তোমার মনে কী চলছে?">
 </div>
 <input class="link-input" id="postImage" placeholder="🔗 ছবি / ভিডিও / YouTube / Facebook / Drive লিংক বসাও">
-<div class="hint">Facebook ভিডিও: Watch / Reel লিংক দাও, আর পোস্টটা Public রাখো। Share / Posts লিংক চলবে না।<br>Facebook ছবি: ছবিতে চাপ দিয়ে ধরে Copy image address করে .jpg লিংকটা দাও।</div>
 <div class="create-actions">
 <button onclick="document.getElementById('postImage').focus()">🖼️ Photo/Video Link</button>
 <button onclick="document.getElementById('postText').focus()">😊 Feeling</button>
@@ -230,9 +226,6 @@ await addDoc(collection(db,"posts"),{uid:currentUser.uid,name:currentUser.displa
 document.getElementById('postText').value = "";
 document.getElementById('postImage').value = "";
 };
-function fbBlock(link){
-return '<div class="fb-note">⚠️ এই Facebook পোস্টটা Public না, তাই এখানে সরাসরি দেখা যাচ্ছে না। Facebook এ খুলে দেখো, অথবা Public করা Watch / Reel লিংক দাও।</div><a class="fb-open" href="' + link + '" target="_blank">▶️ Facebook এ খুলে দেখো</a>';
-}
 function mediaHtml(link){
 if(!link) return "";
 link = link.trim();
@@ -244,12 +237,8 @@ let cls = link.includes('/shorts/') ? 'post-vertical' : 'post-video';
 return '<iframe class="' + cls + '" src="https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&mute=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
 }
 if(link.includes('facebook.com') || link.includes('fb.watch')){
-let isVideo = link.includes('/watch') || link.includes('/videos/') || link.includes('/reel') || link.includes('fb.watch') || link.includes('watch/?v=');
-if(isVideo){
+if(link.includes('watch') || link.includes('/videos/') || link.includes('/reel/') || link.includes('fb.watch')){
 return '<iframe class="post-vertical" src="https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(link) + '&show_text=false&autoplay=true" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
-}
-if(link.includes('/share/') || link.includes('/posts/') || link.includes('/photo/')){
-return fbBlock(link);
 }
 return '<iframe class="post-vertical" src="https://www.facebook.com/plugins/post.php?href=' + encodeURIComponent(link.split('?')[0]) + '&show_text=true" allowfullscreen></iframe>';
 }
