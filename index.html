@@ -248,7 +248,7 @@ if(!isAdmin){ alert("শুধু Admin দেখতে পারবে"); retur
 try{
 const snap = await getDocs(query(collection(db,"users"), orderBy("createdAt","asc")));
 allUsers = [];
-snap.forEach(function(d){ allUsers.push({id:d.id, data:[STRIPPED] });
+snap.forEach(function(d){ allUsers.push({id:d.id, data: d.data()}); });
 renderUserList();
 }catch(e){
 document.getElementById('userList').innerHTML = "<div class='card'>User List লোড হয় নাই। Firebase Rules এ users read Allow করো, তারপর আবার চেষ্টা করো।</div>";
