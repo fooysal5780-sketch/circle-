@@ -30,168 +30,7 @@ body{background:#f0f2f5;padding-bottom:60px;color:#050505}
 .story{min-width:96px;height:160px;border-radius:12px;overflow:hidden;position:relative;background:#ddd;cursor:pointer}
 .story img{width:100%;height:100%;object-fit:cover}
 .story .s-avatar{position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;border:4px solid #1877f2}
-.story .s-name{position:absolute;bottom:8px;left:8px;right:8px;color:#fff;font-size:12px;font-weight:bold;text-shadow:0 1px 3px #000}
-.post{background:#fff;margin-bottom:8px;padding-top:12px}
-.post-head{display:flex;justify-content:space-between;padding:0 12px}
-.post-user{display:flex;gap:10px;cursor:pointer}
-.post-user img{width:40px;height:40px;border-radius:50%}
-.post-name{font-weight:bold;font-size:15px}
-.post-time{color:#65676b;font-size:13px}
-.delete-btn{border:0;background:#fff;color:#65676b;font-size:18px;cursor:pointer}
-.post-text{padding:8px 12px;font-size:15px;line-height:1.4;white-space:pre-wrap}
-.post-img{width:100%;display:block}
-.post-video{width:100%;aspect-ratio:16/9;border:0;background:#000;display:block}
-.post-vertical{width:100%;height:560px;border:0;background:#000;display:block}
-.link-box{display:flex;align-items:center;gap:12px;margin:0 12px;background:#f0f2f5;padding:14px;border-radius:12px;text-decoration:none;color:#050505}
-.link-box .link-icon{width:52px;height:52px;background:#1877f2;color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
-.link-box .link-title{font-weight:bold;font-size:15px}
-.link-box .link-sub{color:#65676b;font-size:13px;margin-top:2px}
-.like-count{padding:10px 12px;color:#65676b;font-size:14px;display:flex;justify-content:space-between}
-.actions{display:flex;margin:0 12px;border-top:1px solid #e4e6eb;border-bottom:1px solid #e4e6eb;padding:4px 0}
-.actions button{flex:1;border:0;background:#fff;padding:9px;cursor:pointer;font-size:14px;font-weight:bold;color:#65676b;border-radius:6px}
-.actions button.loved{color:#f33e58}
-.comment-box{display:none;padding:10px 12px}
-.comment{display:flex;gap:8px;margin-bottom:10px}
-.comment img{width:32px;height:32px;border-radius:50%}
-.comment div{background:#f0f2f5;padding:8px 12px;border-radius:16px;font-size:14px}
-.comment-row{display:flex;gap:8px}
-.comment-row input{flex:1;background:#f0f2f5;border:0;border-radius:20px;padding:10px 14px}
-.comment-row button{background:#1877f2;color:#fff;border:0;border-radius:20px;padding:0 16px;font-weight:bold;cursor:pointer}
-.ad-card{background:#fff;padding:10px;margin-bottom:8px;text-align:center;min-height:270px}
-.ad-label{font-size:11px;color:#999;margin-bottom:6px}
-.btn-green{background:#42b883;color:#fff;border:0;width:100%;margin-top:12px;padding:13px;border-radius:8px;font-weight:bold;cursor:pointer}
-.btn-blue{background:#1877f2;color:#fff;border:0;width:100%;margin-top:10px;padding:13px;border-radius:8px;font-weight:bold;cursor:pointer}
-.btn-red{background:#ff0000;color:#fff;border:0;width:100%;padding:13px;border-radius:8px;font-weight:bold;cursor:pointer}
-.btn-orange{background:#f59e0b;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer}
-.yt-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.yt-tags button{border:0;background:#f0f2f5;padding:9px 14px;border-radius:18px;font-weight:bold;cursor:pointer}
-.profile-cover{height:180px;background:linear-gradient(135deg,#1877f2,#42b883)}
-.profile-head{background:#fff;text-align:center;padding-bottom:16px;margin-bottom:8px}
-.profile-head img{width:150px;height:150px;border-radius:50%;border:5px solid #fff;margin-top:-70px;position:relative}
-.balance-label{color:#65676b;font-size:13px;font-weight:bold;margin-top:12px;letter-spacing:1px}
-.big-points{font-size:22px;font-weight:900;color:#b45309;margin-top:2px}
-.big-cash{font-size:22px;font-weight:900;color:#047857;margin-top:2px}
-.user-row{display:flex;gap:12px;align-items:center}
-.user-row img{width:52px;height:52px;border-radius:50%;cursor:pointer}
-.user-row .u-name{font-weight:bold;font-size:16px;cursor:pointer}
-.user-row .u-sub{color:#65676b;font-size:13px}
-.admin-badge{background:#1877f2;color:#fff;font-size:11px;padding:3px 8px;border-radius:10px;margin-left:6px}
-.back-btn{background:#f0f2f5;border:0;padding:10px 16px;border-radius:20px;font-weight:bold;cursor:pointer;margin-bottom:10px}
-.cash-edit{display:flex;gap:8px;margin-top:10px;align-items:center}
-.cash-edit label{font-size:13px;font-weight:bold;color:#65676b}
-.cash-edit input{flex:1;background:#f0f2f5;border:0;border-radius:8px;padding:10px}
-.chat-head{background:#fff;padding:10px;display:flex;gap:10px;align-items:center;margin-bottom:8px}
-.chat-head img{width:44px;height:44px;border-radius:50%}
-.chat-box{background:#fff;padding:12px;min-height:60vh;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:80%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
-.msg-mine{align-self:flex-end;background:#1877f2;color:#fff;border-bottom-right-radius:4px}
-.msg-other{align-self:flex-start;background:#f0f2f5;color:#050505;border-bottom-left-radius:4px}
-.msg-time{font-size:11px;opacity:0.7;margin-top:4px}
-.chat-input-row{display:flex;gap:8px;padding:10px;background:#fff;position:sticky;bottom:0}
-.chat-input-row input{flex:1;background:#f0f2f5;border:0;border-radius:20px;padding:12px 14px}
-.chat-input-row button{background:#1877f2;color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:18px;cursor:pointer}
-</style>
-</head>
-<body>
-<div class="header">
-<div class="logo">Circle</div>
-<div class="head-icons">
-<div class="points">⭐ <span id="myPoints">1</span></div>
-<button class="icon-btn" onclick="alert('Search শীঘ্রই আসছে')">🔍</button>
-<button class="icon-btn" id="tvBtn" onclick="showYoutube()">📺</button>
-<button class="login-btn" id="loginBtn">Login</button>
-</div>
-</div>
-<div class="tabs">
-<button id="navHome" class="active" onclick="showHome()">🏠</button>
-<button id="navMessages" onclick="showMessages()">💬<span class="msg-badge" id="msgBadge">0</span></button>
-<button id="navProfile" onclick="showMyProfile()">👤</button>
-</div>
-<div class="container" id="homePage">
-<div class="stories" id="stories"></div>
-<div class="card">
-<div class="create-top">
-<img id="myPhoto" src="https://via.placeholder.com/40">
-<input class="create-input" id="postText" placeholder="তোমার মনে কী চলছে?">
-</div>
-<input class="link-input" id="postImage" placeholder="🔗 ছবি / ভিডিও / YouTube / Facebook / Drive লিংক বসাও">
-<div class="create-actions">
-<button onclick="document.getElementById('postImage').focus()">🖼️ Photo/Video Link</button>
-<button onclick="document.getElementById('postText').focus()">😊 Feeling</button>
-</div>
-<button class="post-btn" id="postBtn">Post</button>
-</div>
-<div id="feed"></div>
-</div>
-<div class="container" id="youtubePage" style="display:none">
-<div class="card">
-<b style="font-size:20px">▶️ Watch / YouTube</b>
-<input class="link-input" id="ytSearch" placeholder="ভিডিওর নাম লিখো অথবা YouTube লিংক বসাও">
-<button class="btn-red" id="ytPlayBtn" style="margin-top:10px">সার্চ / Play করো</button>
-<div class="yt-tags">
-<button onclick="ytSearchPlay('bangla song')">🎵 বাংলা গান</button>
-<button onclick="ytSearchPlay('bangla funny video')">😂 ফানি ভিডিও</button>
-<button onclick="ytSearchPlay('bangladesh news today')">📰 খবর</button>
-<button onclick="ytSearchPlay('bangla waz')">🕌 ওয়াজ</button>
-<button onclick="ytSearchPlay('cricket highlights')">🏏 ক্রিকেট</button>
-<button onclick="ytSearchPlay('bangla cartoon')">🧒 কার্টুন</button>
-</div>
-</div>
-<div class="card" id="ytPlayerCard" style="display:none;padding:0">
-<div id="ytPlayer"></div>
-</div>
-</div>
-<div class="container" id="profilePage" style="display:none">
-<div class="profile-cover"></div>
-<div class="profile-head">
-<img id="pPhoto" src="">
-<h2 id="pName" style="margin-top:8px"></h2>
-<div class="balance-label">POINT</div>
-<div class="big-points">⭐ <span id="pPoints">0</span></div>
-<div class="balance-label">CASH</div>
-<div class="big-cash">💰 <span id="pCash">0</span> ৳</div>
-</div>
-<div class="card" id="referCard" style="display:none">
-<b>🎁 বন্ধুদের Refer করো, Point কামাও</b>
-<button class="btn-green" id="copyRefer">Referral Link Copy করো</button>
-</div>
-<div class="card" id="adminCard" style="display:none">
-<b>🛡️ Admin Panel</b>
-<button class="btn-blue" id="userListBtn">👥 User List</button>
-</div>
-<div id="profileFeed"></div>
-</div>
-<div class="container" id="adminPage" style="display:none">
-<button class="back-btn" onclick="showMyProfile()">⬅️ Back</button>
-<div class="card"><b style="font-size:20px">👥 User List</b><div style="color:#65676b;font-size:13px;margin-top:4px">মোট User: <span id="totalUsers">0</span> জন · প্রতিটার পাশে আলাদা Cash বসাও</div></div>
-<div id="userList"></div>
-</div>
-<div class="container" id="messagesPage" style="display:none">
-<button class="back-btn" onclick="showHome()">⬅️ Back</button>
-<div class="card"><b style="font-size:20px">💬 Messages</b><div style="color:#65676b;font-size:13px;margin-top:4px">যার সাথে কথা বলতে চাও, তার নামে চাপ দাও</div></div>
-  <div class="card">
-<button class="btn-green" onclick="showGroupCreate()">👥 + Group Chat বানাও</button>
-<div id="groupCreateBox" style="display:none;margin-top:12px">
-<input class="link-input" id="groupNameInput" placeholder="Group এর নাম লিখো - যেমন: বন্ধুরা">
-<div id="groupMemberList" style="margin-top:10px"></div>
-<button class="btn-blue" onclick="createGroup()">✅ Group বানাও</button>
-</div>
-</div>
-<div id="groupList"></div>
-<div id="msgUserList"></div>
-</div>
-<div class="container" id="chatPage" style="display:none">
-<button class="back-btn" onclick="showMessages()">⬅️ Back</button>
-<div class="chat-head">
-<img id="chatPhoto" src="">
-<div><b id="chatName"></b><div style="color:#65676b;font-size:13px">Circle Chat</div></div>
-</div>
-<div class="chat-box" id="chatBox"></div>
-<div class="chat-input-row">
-<input id="chatInput" placeholder="Message লিখো...">
-<button id="chatSendBtn">➤</button>
-</div>
-</div>
+.story
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
@@ -218,12 +57,72 @@ let isAdmin = false;
 let chatWith = null;
 let chatUnsub = null;
 let unreadUnsub = null;
+let currentGroupId = null;
+let selectedGroupMembers = [];
+let lastUnreadCount = 0;
+let firstUnreadLoad = true;
+let notifyAsked = false;
+let audioCtx = null;
 let lastActive = Date.now();
-document.addEventListener('click',()=>lastActive=Date.now());
+document.addEventListener('click',()=>{ lastActive=Date.now(); unlockSound(); });
 document.addEventListener('scroll',()=>lastActive=Date.now());
 document.addEventListener('keydown',()=>lastActive=Date.now());
+document.addEventListener('touchstart', unlockSound);
 document.getElementById('loginBtn').onclick = () => signInWithPopup(auth, provider);
 function percentFor(count){ return 10 / Math.pow(2, Math.floor(count/10)); }
+function unlockSound(){
+try{
+if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+if(audioCtx.state === "suspended") audioCtx.resume();
+}catch(e){}
+}
+function askNotify(){
+if(notifyAsked) return;
+notifyAsked = true;
+try{ if("Notification" in window && Notification.permission === "default") Notification.requestPermission(); }catch(e){}
+}
+function playMsgSound(){
+try{
+unlockSound();
+if(!audioCtx) return;
+const now = audioCtx.currentTime;
+[0, 0.22].forEach(function(delay, i){
+const o = audioCtx.createOscillator();
+const g = audioCtx.createGain();
+o.connect(g); g.connect(audioCtx.destination);
+o.type = "sine";
+o.frequency.value = i === 0 ? 950 : 1250;
+g.gain.setValueAtTime(0.0001, now + delay);
+g.gain.exponentialRampToValueAtTime(0.35, now + delay + 0.02);
+g.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.20);
+o.start(now + delay);
+o.stop(now + delay + 0.22);
+});
+}catch(e){}
+}
+function notifyNewMessage(count){
+const diff = count - lastUnreadCount;
+if(diff <= 0) return;
+playMsgSound();
+playMsgSound();
+try{ if(navigator.vibrate) navigator.vibrate([300,100,300,100,300]); }catch(e){}
+try{
+if("Notification" in window && Notification.permission === "granted"){
+new Notification("Circle - নতুন মেসেজ 💬", {body: diff + " টা নতুন মেসেজ আসছে", icon: "https://via.placeholder.com/100"});
+}
+}catch(e){}
+try{
+const old = document.getElementById('msgToast');
+if(old) old.remove();
+const toast = document.createElement('div');
+toast.id = 'msgToast';
+toast.innerText = "💬 " + diff + " টা নতুন মেসেজ আসছে - দেখতে চাপ দাও";
+toast.style.cssText = "position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#1877f2;color:#fff;padding:14px 18px;border-radius:20px;z-index:9999;font-weight:bold;box-shadow:0 4px 15px rgba(0,0,0,0.4);width:90%;max-width:400px;text-align:center";
+document.body.appendChild(toast);
+toast.onclick = function(){ showMessages(); toast.remove(); };
+setTimeout(function(){ toast.remove(); }, 5000);
+}catch(e){}
+}
 onAuthStateChanged(auth, async (user)=>{
 if(user){
 const ok = await loadUser(user);
@@ -278,50 +177,6 @@ return true;
 function showMyInfo(){
 document.getElementById('myPoints').innerText = Number(myData.points||0).toFixed(2);
 }
-  let lastUnreadCount = 0;
-let notifyAsked = false;
-function askNotify(){
-if(notifyAsked) return;
-notifyAsked = true;
-try{
-if("Notification" in window && Notification.permission === "default"){
-Notification.requestPermission();
-}
-}catch(e){}
-}
-function playMsgSound(){
-try{
-const ctx = new (window.AudioContext || window.webkitAudioContext)();
-const o = ctx.createOscillator();
-const g = ctx.createGain();
-o.connect(g); g.connect(ctx.destination);
-o.frequency.value = 880;
-o.type = "sine";
-g.gain.value = 0.15;
-o.start();
-setTimeout(function(){ o.frequency.value = 660; }, 120);
-setTimeout(function(){ o.stop(); ctx.close(); }, 280);
-}catch(e){}
-}
-function notifyNewMessage(count){
-if(count <= lastUnreadCount) return;
-const diff = count - lastUnreadCount;
-playMsgSound();
-try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
-try{
-if("Notification" in window && Notification.permission === "granted" && document.hidden){
-new Notification("Circle - নতুন মেসেজ 💬", {body: diff + " টা নতুন মেসেজ আসছে, দেখে নাও", icon: "https://via.placeholder.com/100"});
-}
-}catch(e){}
-try{
-const toast = document.createElement('div');
-toast.innerText = "💬 " + diff + " টা নতুন মেসেজ আসছে";
-toast.style.cssText = "position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#050505;color:#fff;padding:12px 18px;border-radius:20px;z-index:9999;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,0.3)";
-document.body.appendChild(toast);
-toast.onclick = function(){ showMessages(); toast.remove(); };
-setTimeout(function(){ toast.remove(); }, 4000);
-}catch(e){}
-}
 function updateBadge(count){
 const badge = document.getElementById('msgBadge');
 if(!badge) return;
@@ -334,10 +189,13 @@ askNotify();
 unreadUnsub = onSnapshot(query(collection(db,"messages"), where("toUid","==",currentUser.uid)), function(snap){
 let count = 0;
 snap.forEach(function(d){ if(!d.data().seen) count++; });
-if(count > lastUnreadCount && lastUnreadCount >= 0 && document.hidden === false){
-if(count > 0) notifyNewMessage(count);
+if(firstUnreadLoad){
+firstUnreadLoad = false;
+lastUnreadCount = count;
+updateBadge(count);
+return;
 }
-if(document.hidden && count > lastUnreadCount){
+if(count > lastUnreadCount){
 notifyNewMessage(count);
 }
 lastUnreadCount = count;
@@ -615,7 +473,8 @@ html += '<div><div class="u-name">' + (u.name||'') + '</div>';
 html += '<div class="u-sub">Message পাঠাতে চাপ দাও</div></div>';
 html += '</div></div>';
 });
-  try{
+document.getElementById('msgUserList').innerHTML = html || "<div class='card'>এখনো কোনো User নাই</div>";
+try{
 const gSnap = await getDocs(query(collection(db,"groups"), where("members","array-contains",currentUser.uid)));
 let gHtml = "";
 gSnap.forEach(function(d){
@@ -624,14 +483,12 @@ gHtml += '<div class="card"><div class="user-row" onclick="openGroupChat(\''+d.i
 });
 document.getElementById('groupList').innerHTML = gHtml;
 }catch(e){ document.getElementById('groupList').innerHTML = ""; }
-document.getElementById('msgUserList').innerHTML = html || "<div class='card'>এখনো কোনো User নাই</div>";
 }catch(e){
 document.getElementById('msgUserList').innerHTML = "<div class='card'>User লোড হয় নাই। Firebase Rules এ users read Allow আছে কিনা দেখো।</div>";
 }
 };
 document.getElementById('tvBtn').onclick = function(){ showYoutube(); };
-  let currentGroupId = null;
-let selectedGroupMembers = [];
+function chatIdFor(a,b){ return [a,b].sort().join('_'); }
 window.showGroupCreate = async function(){
 const box = document.getElementById('groupCreateBox');
 box.style.display = box.style.display === 'block' ? 'none' : 'block';
@@ -656,7 +513,7 @@ const name = document.getElementById('groupNameInput').value.trim();
 if(!name){ alert("Group এর নাম লিখো"); return; }
 if(selectedGroupMembers.length < 1){ alert("কমপক্ষে ১ জনকে সিলেক্ট করো"); return; }
 const members = [currentUser.uid].concat(selectedGroupMembers);
-const g = await addDoc(collection(db,"groups"), {name: name, members: members, createdBy: currentUser.uid, createdAt: serverTimestamp()});
+await addDoc(collection(db,"groups"), {name: name, members: members, createdBy: currentUser.uid, createdAt: serverTimestamp()});
 document.getElementById('groupNameInput').value = "";
 selectedGroupMembers = [];
 document.getElementById('groupCreateBox').style.display = 'none';
@@ -689,10 +546,9 @@ document.getElementById('chatBox').innerHTML = html || "<div style='color:#999;t
 window.scrollTo(0, document.body.scrollHeight);
 });
 };
-function chatIdFor(a,b){ return [a,b].sort().join('_'); }
-  currentGroupId = null;
 window.openChat = function(uid, name, photo){
 if(!currentUser){ alert("আগে Login করো"); return; }
+currentGroupId = null;
 chatWith = {uid: uid, name: name, photo: photo};
 document.getElementById('chatName').innerText = name;
 document.getElementById('chatPhoto').src = photo;
